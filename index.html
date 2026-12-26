@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="چایخانه">
+<meta name="theme-color" content="#13111c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>چایخانه‌ی بندر</title>
+<meta name="claude:search" content="A single-player Persian merge-2 puzzle game set in a seaside teahouse: tap tools for ingredients, drag matching items together, fill customer orders, and spend coins on renovations that unlock a gossip mystery story. No energy, waiting or timers. Also called a merge cafe game, similar in genre to merge and story games.">
+<style>
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#13111c;--card:#1f1c2e;--card2:#2a2640;--line:#3a3555;--text:#f5f2ff;--muted:#a49ec4;--ok:#22c986;--bad:#ff5a6a;--warn:#ffb648}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 60% at 50% -10%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;gap:14px;animation:fade .25s ease}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;margin:6px 0 0;font-weight:900;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 6px;font-size:15px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row+.row{margin-top:14px}
+.lbl{font-size:16px;font-weight:600}
+.lbl small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.stepper{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:14px;padding:4px}
+.stepper button{width:40px;height:40px;border:0;border-radius:11px;background:var(--line);color:var(--text);font-size:22px;font-family:inherit;cursor:pointer}
+.stepper button:active{transform:scale(.92)}
+.stepper span{min-width:34px;text-align:center;font-size:19px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card2);color:var(--text);padding:9px 14px;border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-family:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--card2);cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px -8px var(--accent)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted);font-weight:600;font-size:16px;padding:13px}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.4}
+.grow{flex:1}
+.center{text-align:center}
+.big{font-size:clamp(30px,8.5vw,42px);font-weight:900;line-height:1.3;text-align:center;margin:0}
+.muted{color:var(--muted)}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--muted)}
+.toggle{position:relative;width:52px;height:30px;flex:none;border-radius:999px;background:var(--line);border:0;cursor:pointer;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
+.toggle.on{background:var(--accent)}.toggle.on::after{right:25px}
+input[type=text]{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);font-family:inherit;font-size:17px;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{border-color:var(--accent)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.name{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px;font-size:15px}
+.name button{border:0;background:var(--line);color:var(--text);width:24px;height:24px;border-radius:50%;font-size:14px;cursor:pointer;line-height:1}
+.reveal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border-radius:28px;padding:20px 16px;min-height:min(46vh,380px)}
+.cover{background:var(--card);border:2px dashed var(--line)}
+.shown{background:linear-gradient(160deg,var(--accent),var(--accent2))}
+.emoji{font-size:58px;line-height:1}
+.timer{direction:ltr;unicode-bidi:isolate;font-size:84px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:14px;padding:11px 14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.modal .card{width:100%;max-width:520px;max-height:85vh;overflow:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.topbar{display:flex;justify-content:space-between;align-items:center}
+.icon{border:0;background:var(--card2);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;font-family:inherit}
+p{line-height:1.9}
+
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:clip;overscroll-behavior-y:none}
+.big,h1,.prompt,.w{overflow-wrap:anywhere}
+h1{font-size:clamp(23px,7vw,30px)}
+.emoji{font-size:clamp(42px,13vw,58px)}
+.btn{font-size:clamp(16px,4.7vw,19px);padding:clamp(12px,3.6vw,17px)}
+.btn.small{font-size:14px;padding:10px;font-weight:600}
+.card{padding:clamp(12px,3.6vw,16px)}
+.timer{font-size:clamp(54px,19vw,84px)}
+.lbl{font-size:clamp(14px,4.2vw,16px)}
+.modal .card{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheetBtns{display:flex;flex-direction:column;gap:10px}
+.gmb{font-size:20px;flex:none}
+.topbar{gap:8px;min-height:40px}
+.rctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px}
+.rbtns{display:flex;gap:6px}
+.mini-btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:999px;padding:5px 11px;font-family:inherit;font-size:13px;cursor:pointer}
+.name{padding:0;gap:0;overflow:hidden}
+.name .nt{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font-family:inherit;font-size:15px;padding:7px 12px 7px 6px;cursor:pointer;width:auto;height:auto;border-radius:0}
+.name .ck{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-size:12px}
+.name.on{border-color:var(--accent)}.name.on .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.name.off{opacity:.5}.name.off .nm{text-decoration:line-through}
+.name .ne{border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);width:auto;height:auto;border-radius:0;padding:7px 10px;font-size:14px;cursor:pointer}
+@media (max-height:700px){.screen{gap:10px}.reveal{padding:16px 14px;gap:8px}.emoji{font-size:44px}h1{font-size:23px;margin-top:0}.sub{font-size:14px}.btn{padding:12px}}
+@media (max-height:600px){.emoji{font-size:36px}.big{font-size:clamp(26px,8vw,34px)}.timer{font-size:52px}.reveal{min-height:0!important}}
+@media (max-width:340px){.stepper button{width:34px;height:34px}.chip{padding:7px 11px;font-size:14px}}
+
+.actbar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;padding-top:12px;background:linear-gradient(to top,var(--bg) 78%,rgba(19,17,28,0))}
+@media (max-height:640px){.reveal p{font-size:13.5px;line-height:1.7}.card{padding:10px 12px}.li{padding:8px 12px}.screen{gap:8px}.topbar{min-height:36px}.icon{width:36px;height:36px}}
+@media (max-height:600px){.pad{min-height:104px!important;height:24vh!important}.pad3{min-height:84px!important}.tcard{padding:10px!important;gap:6px!important}.forb div{padding:4px!important;font-size:17px!important}.prompt{font-size:22px}}
+
+.home{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+:root{--accent:#0d9488;--accent2:#d97706;--glow:rgba(217,119,6,.26);--gold:#ffc857;--wood:#7a4a26;--wood2:#5b3419}
+#play.on,#cafe.on{height:calc(100vh - 40px);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);flex:none}
+#play{gap:8px;justify-content:space-between;touch-action:manipulation}
+.coin{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:16px;font-weight:800;min-height:36px;font-variant-numeric:tabular-nums}
+.coin.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.18);background:#6b4a12}}
+.tbr{display:flex;gap:7px;align-items:center}
+.cafeBtn{position:relative;overflow:hidden;border:0;border-radius:12px;height:40px;padding:0 13px;background:var(--card2);color:var(--text);font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+.cafeBtn i{position:absolute;inset:0;background:linear-gradient(90deg,#0f766e,#0d9488);transform-origin:right;transform:scaleX(0);transition:transform .4s}
+.cafeBtn span{position:relative}
+.cafeBtn.ready{box-shadow:0 0 0 2px var(--gold);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:1 1 auto;min-height:86px;max-height:168px}
+.ord{background:linear-gradient(180deg,#322a4b,#241f38);border:1.5px solid var(--line);border-radius:16px;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;min-width:0;cursor:pointer;position:relative;color:var(--text);font-family:inherit}
+.ord .who{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:3px;max-width:100%;white-space:nowrap;overflow:hidden}
+.ord .who em{font-style:normal;font-size:19px;line-height:1}
+.it .lv.gv{background:#0f766e;color:#fff}
+.ord .its{display:flex;gap:3px;justify-content:center;width:100%}
+.oi{position:relative;display:flex;align-items:center;justify-content:center;background:#f6e7c8;border-radius:9px;width:clamp(26px,8.2vw,38px);height:clamp(26px,8.2vw,38px);font-size:clamp(17px,5.6vw,25px);line-height:1}
+.its[data-n="1"] .oi{width:clamp(36px,13vw,58px);height:clamp(36px,13vw,58px);font-size:clamp(25px,9vw,40px)}.its[data-n="2"] .oi{width:clamp(32px,11vw,46px);height:clamp(32px,11vw,46px);font-size:clamp(22px,7.6vw,32px)}
+.oi.ok{background:#b9f3d3}
+.oi.ok::after{content:"✓";position:absolute;top:-4px;left:-4px;width:15px;height:15px;border-radius:50%;background:#16a35f;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.ord .pay{width:100%;border-radius:10px;font-size:12.5px;font-weight:800;padding:3px 0;text-align:center;background:#ffffff12;color:var(--gold)}
+.ord.ready{border-color:#22c986;box-shadow:0 0 0 1px #22c986}
+.ord.ready .pay{background:#16a35f;color:#fff}
+.ord.new{animation:fade .35s}
+.boardBox{flex:none;align-self:center;padding:6px;border-radius:18px;background:linear-gradient(160deg,#9a6234,var(--wood2));box-shadow:0 12px 30px -14px #000,inset 0 1px 0 #ffffff33}
+.board{position:relative;direction:ltr;touch-action:none;border-radius:12px;overflow:hidden;background-color:#f4e4c1;background-image:conic-gradient(#ead3a4 25%,#f4e4c1 0 50%,#ead3a4 0 75%,#f4e4c1 0)}
+.it{position:absolute;top:0;left:0;display:flex;align-items:center;justify-content:center;line-height:1;transition:transform .16s ease-out;will-change:transform;pointer-events:none}
+.it .in{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.it svg{width:88%;height:88%}
+.it.drag{transition:none;z-index:20;filter:drop-shadow(0 6px 6px #0006)}
+.it.drag .in{transform:scale(1.18)}
+.it.pop .in{animation:pop .3s}
+@keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.25)}100%{transform:none}}
+.it.spawn .in{animation:spawn .22s}
+@keyframes spawn{from{transform:scale(.3);opacity:.3}to{transform:none;opacity:1}}
+.it.hint .in{animation:wig .5s 3}
+@keyframes wig{25%{transform:rotate(-9deg) scale(1.08)}75%{transform:rotate(9deg) scale(1.08)}}
+.it .lv{position:absolute;right:2px;bottom:1px;font-size:max(9px,.3em);font-weight:900;color:#5b3419;background:#fff9;border-radius:6px;padding:1px 3px;line-height:1.1}
+.it .need{position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#16a35f;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.it.max .in::before{content:"";position:absolute;inset:5%;border-radius:26%;background:radial-gradient(circle,#ffd76a,#ffd76a00 72%)}
+.it.max .in>*{position:relative}.it.max .in>.lv,.it.max .in>.need{position:absolute}
+.crate{position:absolute;inset:4%;border-radius:16%;background:linear-gradient(180deg,#c99a66 0 32%,#b98651 32% 34%,#c4935d 34% 66%,#b98651 66% 68%,#bd8b55 68%);box-shadow:inset 0 0 0 .07em #a4723f,inset 0 2px 0 #ffffff55}
+.crate::after{content:"";position:absolute;left:42%;right:42%;top:36%;bottom:36%;border-radius:50%;background:#8f5f33}
+.it.dust .in{background:#b9a987;box-shadow:inset 0 0 0 1px #b3a37e}
+.it.dust .gl{opacity:.9;filter:grayscale(.25);transform:scale(.86)}
+.it.dust .web{position:absolute;inset:0;width:100%;height:100%;opacity:.6}
+.sel{position:absolute;top:0;left:0;border:3px solid #0d9488;border-radius:10px;pointer-events:none;display:none;z-index:5}
+.ring{position:absolute;top:0;left:0;border:3px dashed #e11d48;border-radius:12px;pointer-events:none;display:none;z-index:6;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.spark{position:absolute;pointer-events:none;z-index:30;border-radius:50%;width:7px;height:7px;background:var(--gold);animation:sp .5s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.info{flex:none;height:62px;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 9px}
+.info .ie{font-size:30px;line-height:1;flex:none;width:36px;text-align:center}
+.info .ie svg{width:36px;height:36px;display:block}
+.info .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.55}
+.info .tx b{display:block;font-size:14.5px}
+.info .tx small{color:var(--muted);font-size:12px;display:block}
+.info .tx .l3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ib{flex:none;border:0;border-radius:12px;background:var(--line);color:var(--text);font-family:inherit;font-size:13px;font-weight:800;padding:0 10px;height:44px;cursor:pointer;line-height:1.35}
+.ib.go{background:var(--accent);color:#fff}
+.ib:disabled{opacity:.45}
+.ib.bag.over{background:var(--gold);color:#222}
+.info.tut{border-color:var(--gold);background:#3a2e14}
+#cafe{gap:10px}
+.sceneBox{border-radius:20px;overflow:hidden;border:1px solid var(--line);flex:none;line-height:0;background:#7cc4dd}
+.sceneBox svg{width:100%;height:auto;display:block;max-height:46vh;max-height:46dvh}
+.sceneBox [data-t]{display:none}.sceneBox [data-t].on{display:inline}
+.sceneBox [data-t].fresh{animation:drop .8s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center bottom}
+@keyframes drop{from{opacity:0;transform:translateY(-24px) scale(.8)}to{opacity:1;transform:none}}
+.fw{animation:fw 2.4s infinite;transform-box:fill-box;transform-origin:center}
+.fw.b{animation-delay:.8s}.fw.c{animation-delay:1.5s}
+@keyframes fw{0%{transform:scale(.1);opacity:0}30%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.chap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:16px}
+.dots{display:flex;gap:5px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold)}
+.task{display:flex;align-items:center;gap:12px}
+.task .te{font-size:38px;line-height:1;flex:none}
+.task b{font-size:17px;display:block}.task small{color:var(--muted);font-size:13.5px;line-height:1.7;display:block}
+#cafe .actbar{margin-top:auto}
+#talk{position:fixed;inset:0;z-index:12;background:linear-gradient(to top,#0b0912f2 30%,#0b0912aa);display:none;flex-direction:column;justify-content:flex-end;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#talk.on{display:flex}
+.tk{max-width:520px;width:100%;margin:0 auto;position:relative}
+.tk .av{font-size:92px;line-height:1.05;margin:0 14px -10px;filter:drop-shadow(0 8px 14px #000a);text-align:right}
+.tk .av.pop{animation:pop .28s}
+.bub{background:#fff6e2;color:#33210f;border-radius:22px;padding:14px 18px 16px;min-height:128px;box-shadow:0 14px 40px -12px #000}
+.bub b{color:#0f766e;font-size:16px;display:block;margin-bottom:4px}
+.bub p{margin:0;font-size:17.5px;line-height:1.85;font-weight:500}
+.bub.note{background:#f1dfb0;border:2px dashed #a8792f}
+.tkf{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#cfc8e6;font-size:14px}
+.chain{padding:10px 12px}
+.chain .ch{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.chain .ch svg{width:40px;height:40px;flex:none}
+.chain .ch b{flex:1;font-size:15.5px}.chain .ch small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+.cg{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cg div{aspect-ratio:1;border-radius:9px;background:#f6e7c8;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5.6vw,26px);line-height:1}
+.cg div.no{background:var(--card2);color:var(--muted);font-size:15px}
+.howto p{margin:0 0 8px;font-size:15px}
+.howto .fr{color:var(--gold);font-weight:800}
+.bagG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.bagG button{aspect-ratio:1;border:0;border-radius:14px;background:#f6e7c8;font-size:32px;line-height:1;cursor:pointer;font-family:inherit}
+.bagG button.e{background:var(--card2);border:1.5px dashed var(--line)}
+.story p{margin:0 0 6px;font-size:14.5px}.story h3{margin:14px 0 6px;font-size:15px;color:var(--gold)}
+#scA svg{max-height:38vh;max-height:38dvh}
+@media (max-height:700px){#scA svg{max-height:28vh;max-height:28dvh}#cafe .sceneBox svg{max-height:40vh;max-height:40dvh}#setup .sub{margin:0}#setup .row+.row{margin-top:6px}}
+@media (max-height:600px){#scA svg{max-height:20vh;max-height:20dvh}#setup #prog p{font-size:13.5px!important;line-height:1.7}#setup #prog{padding:8px 12px}#resetBtn{padding:7px}}
+@media (max-height:640px){#play{gap:6px}.its .oi{width:30px!important;height:30px!important;font-size:21px!important}.info{height:54px;padding:4px 7px}.info .tx{font-size:12.5px}.info .tx b{font-size:13.5px}.orders{min-height:80px}.cafeBtn{height:36px}.ord .who em{font-size:15px}.ord{padding:3px 4px;gap:1px}.ord .pay{padding:1px 0}.bub{min-height:110px}.tk .av{font-size:72px}}
+@media (max-width:350px){.info .ie{font-size:24px;width:28px}.ib{padding:0 7px;font-size:12px}.cafeBtn{padding:0 9px;font-size:13px}.coin{padding:4px 9px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.it.hint .in,.cafeBtn.ready,.fw{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="screen on" id="setup">
+  <div class="topbar"><span></span><button class="icon" id="helpBtn" aria-label="راهنما">❔</button></div>
+  <h1>🫖 چایخانه‌ی بندر</h1>
+  <p class="sub">یک‌نفره · ادغام کن، سفارش بده، راز بندر را پیدا کن</p>
+  <div class="sceneBox" id="scA"></div>
+  <div class="card" id="prog"></div>
+  <div class="grow"></div>
+  <button class="btn primary" id="startBtn">شروع</button>
+  <button class="btn ghost small" id="resetBtn">↺ شروع از اول</button>
+  <div class="card" id="install" hidden><b>📲 نصب روی آیفون</b><p class="muted" style="margin:4px 0 0;font-size:14px;line-height:1.8">در Safari دکمه‌ی <b>Share</b> و بعد <b>Add to Home Screen</b> را بزنید. بعد از نصب، بدون اینترنت هم کار می‌کند.</p></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="topbar">
+    <span class="tbr"><button class="icon" id="menuBtn" aria-label="منو">☰</button><button class="icon" id="colBtn" aria-label="دفتر خوراکی‌ها">📖</button></span>
+    <span class="coin" id="coin"></span>
+    <button class="cafeBtn" id="cafeBtn"><i></i><span>🔨 بازسازی</span></button>
+  </div>
+  <div class="orders" id="orders"></div>
+  <div class="boardBox"><div class="board" id="board"><div class="sel" id="sel"></div><div class="ring" id="ring"></div></div></div>
+  <div class="info" id="info"></div>
+</section>
+
+<section class="screen" id="cafe">
+  <div class="topbar"><button class="icon" id="cBack" aria-label="برگشت">→</button><span class="coin" id="coin2"></span><button class="icon" id="storyBtn" aria-label="داستان تا اینجا">📜</button></div>
+  <div class="sceneBox" id="scB"></div>
+  <div class="chap"><span id="chT"></span><span class="dots" id="dots"></span></div>
+  <div class="card" id="taskC"></div>
+  <div class="actbar" id="cBar"></div>
+</section>
+</div>
+<div class="modal" id="mdl"><div class="card"></div></div>
+<div id="talk"><div class="tk"><div class="av" id="tkA"></div><div class="bub" id="tkB"><b></b><p></p></div><div class="tkf"><button class="mini-btn" id="tkS">رد کردن</button><span>برای ادامه بزنید ←</span></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let _ac;
+function beep(f=880,d=.15,v=.25){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();const o=_ac.createOscillator(),g=_ac.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(_ac.destination);const t=_ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function stepper(el,min,max,val,on){el.innerHTML='<button type="button">+</button><span></span><button type="button">−</button>';const sp=el.querySelector('span');const st={v:val,min,max,set(x){st.v=Math.max(st.min,Math.min(st.max,x));sp.textContent=fa(st.v);on&&on(st.v)}};const [p,m]=el.querySelectorAll('button');p.onclick=()=>st.set(st.v+1);m.onclick=()=>st.set(st.v-1);st.set(val);return st}
+function fmt(s){s=Math.max(0,s);return fa(Math.floor(s/60))+':'+fa(String(s%60).padStart(2,'0'))}
+function namesEditor(input,addBtn,box,key){
+ let R=store.get('roster',null);
+ if(!Array.isArray(R)){const old=store.get('players',null)||store.get(key,[]);R=(old||[]).map(n=>({n,on:true}))}
+ const ctr=document.createElement('div');ctr.className='rctl';box.parentNode.insertBefore(ctr,box);
+ function save(){store.set('roster',R);render()}
+ function render(){
+  box.innerHTML='';
+  R.forEach((p,i)=>{const d=document.createElement('div');d.className='name'+(p.on?' on':' off');
+   d.innerHTML='<button type="button" class="nt" aria-pressed="'+p.on+'"><span class="ck">'+(p.on?'✓':'')+'</span><span class="nm"></span></button><button type="button" class="ne" aria-label="ویرایش">✎</button>';
+   d.querySelector('.nm').textContent=p.n;
+   d.querySelector('.nt').onclick=()=>{p.on=!p.on;save()};
+   d.querySelector('.ne').onclick=()=>editName(i);
+   box.appendChild(d)});
+  const a=R.filter(p=>p.on).length;
+  ctr.innerHTML=R.length?'<span class="muted">'+fa(a)+' از '+fa(R.length)+' نفر فعال · برای فعال/غیرفعال کردن روی اسم بزنید</span><span class="rbtns"><button type="button" class="mini-btn" data-a="1">همه</button><button type="button" class="mini-btn" data-a="0">هیچ‌کدام</button></span>':'';
+  ctr.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{R.forEach(p=>p.on=b.dataset.a==='1');save()});
+  ed.onchange&&ed.onchange(ed.names)}
+ function add(){const v=input.value.trim();if(!v)return;v.split(/[،,\n]/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const f=R.find(p=>p.n===s);if(f)f.on=true;else R.push({n:s,on:true})});input.value='';save();input.focus()}
+ function editName(i){const p=R[i];sheet({title:'ویرایش اسم',input:p.n,buttons:[
+   {label:'ذخیره',cls:'primary',fn:v=>{v=(v||'').trim();if(v&&!R.some((q,k)=>k!==i&&q.n===v))p.n=v;save()}},
+   {label:'حذف این اسم',cls:'bad',confirm:'«'+p.n+'» از فهرست حذف شود؟',fn:()=>{R.splice(i,1);save()}},
+   {label:'انصراف',cls:'ghost'}]})}
+ addBtn.onclick=add;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+ const ed={get names(){return R.filter(p=>p.on).map(p=>p.n)},get all(){return R},render,onchange:null};setTimeout(render);return ed}
+function sheet(o){let m=document.getElementById('sheetM');if(!m){m=document.createElement('div');m.className='modal';m.id='sheetM';m.innerHTML='<div class="card"></div>';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)close()})}
+ const c=m.firstChild;c.innerHTML='';const close=()=>{m.classList.remove('on');o.onclose&&o.onclose()};
+ const h=document.createElement('h2');h.textContent=o.title;c.appendChild(h);
+ if(o.text){const p=document.createElement('p');p.className='muted';p.style.margin='0 0 12px';p.textContent=o.text;c.appendChild(p)}
+ let inp=null;if(o.input!=null){inp=document.createElement('input');inp.type='text';inp.value=o.input;inp.style.marginBottom='12px';c.appendChild(inp)}
+ const col=document.createElement('div');col.className='sheetBtns';c.appendChild(col);
+ o.buttons.forEach(b=>{const x=document.createElement('button');x.type='button';x.className='btn '+(b.cls||'');x.textContent=b.label;
+  x.onclick=()=>{if(b.confirm){sheet({title:b.confirm,text:b.confirmText||'',buttons:[{label:b.yes||'بله',cls:'bad',fn:()=>{b.fn&&b.fn(inp&&inp.value)}},{label:'نه، برگرد',cls:'ghost',stay:true,fn:()=>sheet(o)}],onclose:o.onclose});return}
+   if(b.stay){b.fn&&b.fn();return}close();b.fn&&b.fn(inp&&inp.value)};col.appendChild(x)});
+ m.classList.add('on')}
+let _gm=null;
+function gameMenu(opts){_gm=opts;
+ document.querySelectorAll('section.screen').forEach(sc=>{if(sc.id==='setup'||sc.dataset.nomenu!=null)return;
+  let tb=sc.querySelector(':scope > .topbar');if(!tb){tb=document.createElement('div');tb.className='topbar';tb.innerHTML='<span></span>';sc.prepend(tb)}
+  tb.querySelectorAll('.icon').forEach(b=>{if(b.textContent.trim()==='✕')b.remove()});
+  const b=document.createElement('button');b.type='button';b.className='icon gmb';b.setAttribute('aria-label','منو');b.textContent='☰';b.onclick=openGameMenu;tb.appendChild(b)})}
+function openGameMenu(){const o=_gm||{};o.pause&&o.pause();
+ const btns=[{label:'▶️ ادامه‌ی بازی',cls:'primary'}];
+ if(o.restart)btns.push({label:'🔄 شروع دوباره',confirm:'بازی از اول شروع شود؟',confirmText:o.restartText||'امتیازها و وضعیت فعلی پاک می‌شود.',yes:'بله، از اول',fn:()=>{o.stop&&o.stop();o.restart()}});
+ btns.push({label:'⚙️ برگشت به تنظیمات بازی',confirm:'از این دور خارج شوید؟',confirmText:'وضعیت فعلی بازی پاک می‌شود.',yes:'بله، خروج',fn:()=>{o.stop&&o.stop();(o.setup||(()=>show('setup')))()}});
+ btns.push({label:'🏠 صفحه‌ی اصلی بازی‌ها',cls:'ghost',confirm:'به صفحه‌ی اصلی بروید؟',confirmText:'بازی فعلی بسته می‌شود.',yes:'بله، برو',fn:()=>{o.stop&&o.stop();location.href='./'}});
+ sheet({title:'منوی بازی',buttons:btns,onclose:()=>{o.resume&&o.resume()}})}
+function settingsReset(keys,after){const s=document.getElementById('setup');if(!s)return;const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='↺ برگرداندن تنظیمات به حالت پیش‌فرض';
+ b.onclick=()=>sheet({title:'تنظیمات پیش‌فرض',text:'تنظیمات این بازی به حالت اول برمی‌گردد. فهرست اسم‌ها پاک نمی‌شود.',buttons:[{label:'بازنشانی',cls:'bad',fn:()=>{keys.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},{label:'انصراف',cls:'ghost'}]});s.appendChild(b)}
+
+const SCENE=`<svg id="scene" viewBox="0 0 360 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نمای چایخانه"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57aee0"/><stop offset="1" stop-color="#ffe3b8"/></linearGradient><linearGradient id="nt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b52"/><stop offset="1" stop-color="#c25a7c"/></linearGradient><radialGradient id="gw"><stop offset="0" stop-color="#ffe08a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><rect width="360" height="180" fill="url(#sk)"/><circle cx="40" cy="42" r="15" fill="#fff3c4"/><g fill="#fff" opacity=".85"><ellipse cx="110" cy="26" rx="22" ry="6"/><ellipse cx="124" cy="21" rx="13" ry="6"/><ellipse cx="290" cy="38" rx="20" ry="5"/></g><g data-t="24"><rect width="360" height="180" fill="url(#nt)"/><g fill="#fff"><circle cx="20" cy="20" r="1"/><circle cx="60" cy="50" r="1.2"/><circle cx="210" cy="14" r="1"/><circle cx="345" cy="24" r="1.2"/><circle cx="280" cy="60" r="1"/></g> <g stroke-width="2.4" stroke-linecap="round"><g class="fw" stroke="#ffd76a"><path d="M50 40v-20M50 40v20M50 40h20M50 40h-20M50 40l14-14M50 40l-14-14M50 40l14 14M50 40l-14 14"/></g><g class="fw b" stroke="#ff7aa8"><path d="M160 22v-18M160 22v18M160 22h18M160 22h-18M160 22l12-12M160 22l-12-12M160 22l12 12M160 22l-12 12"/></g><g class="fw c" stroke="#7ce8d5"><path d="M268 36v-22M268 36v22M268 36h22M268 36h-22M268 36l15-15M268 36l-15-15M268 36l15 15M268 36l-15 15"/></g></g></g><rect y="128" width="360" height="56" fill="#2f8fae"/><path d="M0 138h50M20 150h60M4 163h44M262 140h40M300 156h50M270 168h40" stroke="#8fd6e6" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M286 150q30-34 74-26v60h-90z" fill="#6f9a5a"/><g data-old="18"><path d="M318 126l4-52h16l4 52z" fill="#a9a59a"/><path d="M320 74h20v-10h-20z" fill="#77736a"/><path d="M326 84l5 9-4 9" stroke="#6e6a60" fill="none" stroke-width="1.5"/></g><g data-t="18"><path d="M330 68L170 40v44z" fill="#ffe99a" opacity=".45"/><path d="M318 126l4-52h16l4 52z" fill="#fff"/><path d="M321 88h18l1 12h-20zM319 112h22l1 12h-24z" fill="#e0483e"/><rect x="321" y="61" width="18" height="13" fill="#ffd95a"/><path d="M318 61l12-11 12 11z" fill="#e0483e"/><circle cx="330" cy="68" r="17" fill="url(#gw)"/></g><g data-t="19"><path d="M12 146h48l-9 13H21z" fill="#c2452d"/><path d="M12 146h48l-2 4H15z" fill="#fff"/><path d="M36 145v-38" stroke="#6b4423" stroke-width="2.5"/><path d="M38 108l19 31H38zM33 114v25H17z" fill="#fff8e6"/><path d="M36 107l9-3-9-3z" fill="#e8a020"/></g><rect y="180" width="360" height="90" fill="#d9bd8b"/><path d="M0 180h360v6H0z" fill="#b99a66"/><g data-old="5"><rect x="76" y="84" width="184" height="98" fill="#a99f8e"/><path d="M96 92l9 15-5 13 8 14M244 100l-10 13 7 17M150 88l4 9" stroke="#776f61" stroke-width="2" fill="none"/><path d="M84 160h26v14H84zM222 150h30v20h-30z" fill="#938a7a"/></g><g data-t="5"><rect x="76" y="84" width="184" height="98" fill="#fbeed2"/><rect x="76" y="164" width="184" height="18" fill="#1f9aa3"/><g fill="#f7c94f"><path d="M88 173l6-6 6 6-6 6zM112 173l6-6 6 6-6 6zM212 173l6-6 6 6-6 6zM236 173l6-6 6 6-6 6z"/></g><rect x="76" y="84" width="184" height="5" fill="#1f9aa3"/></g><g data-old="17"><path d="M64 86l26-34h156l26 34z" fill="#7d6a5c"/><path d="M120 52l12 20 16-6 6-14zM206 86l9-18 18 6 4 12z" fill="#4d4038"/></g><g data-t="17"><path d="M62 87l28-37h156l28 37z" fill="#c8553a"/><path d="M74 71h188M68 79h200M82 61h172" stroke="#a03c26" stroke-width="2.5"/><path d="M90 50h156v-5H90z" fill="#9c3a25"/></g><g data-old="2"><rect x="92" y="108" width="38" height="40" fill="#4c4338"/><path d="M88 116l46 8M89 140l44-14" stroke="#8a6a45" stroke-width="7"/><rect x="206" y="108" width="38" height="40" fill="#4c4338"/><path d="M202 122l46-7M203 132l45 10" stroke="#8a6a45" stroke-width="7"/><rect x="150" y="112" width="36" height="70" fill="#6a5239"/><path d="M147 130l42 14" stroke="#8a6a45" stroke-width="7"/></g><g data-t="2"><g id="win"><rect x="91" y="107" width="40" height="42" rx="2" fill="#7a4a26"/><path d="M95 145v-20a16 16 0 0 1 32 0v20z" fill="#bfe8ef"/><path d="M111 111a15 15 0 0 1 15 14h-15z" fill="#e0483e"/><path d="M111 111a15 15 0 0 0-15 14h15z" fill="#2f7fd0"/><rect x="95" y="126" width="15" height="9" fill="#f7c94f"/><rect x="112" y="126" width="15" height="9" fill="#2aa574"/></g><use href="#win" x="114"/><path d="M148 182v-58a20 20 0 0 1 40 0v58z" fill="#7a4a26"/><path d="M152 182v-56a16 16 0 0 1 32 0v56z" fill="#1c7f87"/><path d="M168 110v72" stroke="#7a4a26" stroke-width="2"/><path d="M168 111a15 15 0 0 1 15 14h-15z" fill="#f7c94f"/><path d="M168 111a15 15 0 0 0-15 14h15z" fill="#e0483e"/><circle cx="164" cy="150" r="2" fill="#ffd95a"/><circle cx="172" cy="150" r="2" fill="#ffd95a"/></g><g data-t="16"><path d="M138 104h60l8 14h-76z" fill="#fff"/><path d="M138 104h10l-5 14h-13zM158 104h10v14h-12zM178 104h10l5 14h-13z" fill="#e0483e"/><path d="M130 118q6 7 12.6 0 6 7 12.6 0 6 7 12.6 0 6 7 12.6 0 6 7 12.6 0 6 7 13 0z" fill="#e0483e"/></g><g data-t="3"><path d="M116 82v8M220 82v8" stroke="#5b3419" stroke-width="2"/><rect x="106" y="72" width="124" height="23" rx="6" fill="#5b3419"/><rect x="109" y="75" width="118" height="17" rx="4" fill="#0f766e"/><text x="168" y="88" font-size="12.5" font-weight="800" fill="#ffe08a" text-anchor="middle" font-family="Vazirmatn,Tahoma" direction="rtl">چایخانه‌ی خاله مهری</text></g><g data-t="11"><rect x="190" y="132" width="15" height="19" fill="#c8942e"/><rect x="192.5" y="134.5" width="10" height="14" fill="#efe0c0"/><circle cx="195.5" cy="140" r="1.8" fill="#6b4a2e"/><circle cx="200" cy="140" r="1.8" fill="#3c3c4e"/><path d="M193 148q2-6 5 0q2-6 5 0z" fill="#6b4a2e"/></g><g data-t="4"><g id="lan"><circle cx="140" cy="133" r="17" fill="url(#gw)"/><path d="M140 118v7" stroke="#5b3419" stroke-width="2"/><path d="M134 126h12l2 14h-16z" fill="#f59e0b"/><path d="M136 126v14M144 126v14" stroke="#7a4a26"/><path d="M133 140h14v3h-14zM134 126l6-4 6 4z" fill="#5b3419"/></g></g><g data-t="13"><path d="M66 182h204l14 22H52z" fill="#b7793f"/><path d="M62 189h212M57 196h222" stroke="#8a5628" stroke-width="1.5"/><path d="M52 204h232v5H52z" fill="#7a4a26"/></g><g data-old="1"><path d="M80 186q-6-16 10-18 8-10 18 0 14 0 10 18z" fill="#8c8069"/><path d="M196 188q0-14 14-14 12-8 20 4 10 2 6 10z" fill="#7b705b"/><path d="M92 180l20-14M214 182l8-18" stroke="#5e4b34" stroke-width="4"/><g stroke="#eee" stroke-width="1" fill="none" opacity=".9"><path d="M76 88l26 4M76 88l18 16M76 88l4 24M95 91q-6 4-6 9-6 2-10 7"/><path d="M260 88l-26 4M260 88l-18 16M260 88l-4 24M241 91q6 4 6 9 6 2 10 7"/></g></g><g data-t="8"><g id="pot"><path d="M128 172h16l-2 13h-12z" fill="#c8623a"/><path d="M136 172q-12-6-9-15 7 2 9 11 0-14 7-17 3 9-5 17 6-7 11-4-3 8-13 8z" fill="#3b8f4e"/><circle cx="128" cy="158" r="3" fill="#ff6f91"/><circle cx="143" cy="152" r="3" fill="#ffd95a"/><circle cx="148" cy="164" r="2.5" fill="#ff6f91"/></g><use href="#pot" x="64"/></g><g data-t="9"><path d="M252 158h54v32h-54z" fill="#8a5628"/><path d="M248 153h62v7h-62z" fill="#5b3419"/><path d="M258 166h18v18h-18zM282 166h18v18h-18z" fill="#a9713c"/></g><g data-t="10"><path d="M268 153h16v-4h-16z" fill="#9c6b16"/><path d="M266 131q-3 14 5 18h10q8-4 5-18z" fill="#e6b23c"/><path d="M264 128h24v4h-24z" fill="#b9821f"/><path d="M271 128q0-7 5-7t5 7z" fill="#e6b23c"/><path d="M272 120h9l-1-6h-6z" fill="#fff"/><path d="M264 138h-5M288 138h5" stroke="#b9821f" stroke-width="3"/><path d="M276 144h-6v4" stroke="#7a5510" stroke-width="2" fill="none"/><path d="M276 110q-4-4 0-8t0-8" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><rect x="292" y="146" width="6" height="7" fill="#c8553a" opacity=".85"/><rect x="300" y="146" width="6" height="7" fill="#c8553a" opacity=".85"/></g><g data-t="7"><path d="M118 214h100l14 26H104z" fill="#a3212f"/><path d="M123 217h90l9 20H114z" fill="none" stroke="#f7d58a" stroke-width="2"/><path d="M168 219l16 8-16 8-16-8z" fill="#1c5c7d"/><path d="M168 223l8 4-8 4-8-4z" fill="#f7d58a"/></g><g data-t="6"><g id="tab"><path d="M126 206v16M118 222h16" stroke="#5b3419" stroke-width="3"/><ellipse cx="126" cy="205" rx="17" ry="5" fill="#d9a05c"/><path d="M103 204v18M103 212h9v10M149 204v18M149 212h-9v10" stroke="#1c7f87" stroke-width="3" fill="none"/><path d="M123 197h6v6h-6z" fill="#fff"/><path d="M124 199h4v3h-4z" fill="#b34a1d"/></g><use href="#tab" x="84"/></g><g data-t="15"><ellipse cx="46" cy="222" rx="36" ry="12" fill="#0e7490"/><ellipse cx="46" cy="219" rx="33" ry="10" fill="#38bdf8"/><path d="M46 219v-14" stroke="#e0f7ff" stroke-width="3"/><path d="M46 205q-12-6-15 10M46 205q12-6 15 10M46 205q-5-8-8 8M46 205q5-8 8 8" stroke="#e0f7ff" stroke-width="1.8" fill="none"/><path d="M28 221q5-3 8 0l3-2v4l-3-2q-3 3-8 0zM60 222q5-3 8 0l3-2v4l-3-2q-3 3-8 0z" fill="#ff7a3c"/></g><g data-t="14"><path d="M282 206h70v7h-70z" fill="#a3212f"/><path d="M282 213h70v6h-70z" fill="#8a5628"/><path d="M286 219v10M348 219v10" stroke="#5b3419" stroke-width="4"/><path d="M282 206v-13h6v13M346 206v-13h6v13" fill="#8a5628"/><rect x="291" y="195" width="16" height="11" rx="4" fill="#e8a020"/><rect x="327" y="195" width="16" height="11" rx="4" fill="#1c7f87"/><ellipse cx="317" cy="206" rx="8" ry="2.5" fill="#fff"/><rect x="314" y="200" width="5" height="5" fill="#c8553a"/></g><g data-t="12"><path d="M20 118v66M344 130v60" stroke="#6b4423" stroke-width="3"/><path d="M20 120q30 22 60-28M258 92q50 60 86 40M20 122q160 60 324 10" stroke="#4a3a2a" stroke-width="1.3" fill="none"/><g fill="#ffd95a"><circle cx="36" cy="126" r="3.5"/><circle cx="62" cy="115" r="3.5"/><circle cx="60" cy="135" r="3.5"/><circle cx="100" cy="145" r="3.5"/><circle cx="230" cy="149" r="3.5"/><circle cx="276" cy="112" r="3.5"/><circle cx="304" cy="132" r="3.5"/><circle cx="318" cy="140" r="3.5"/></g><g fill="#ff8a5c"><circle cx="80" cy="141" r="3.5"/><circle cx="256" cy="148" r="3.5"/><circle cx="290" cy="123" r="3.5"/><circle cx="50" cy="126" r="3.5"/></g></g><g data-t="22"><path d="M136 184v-52a32 32 0 0 1 64 0v52" fill="none" stroke="#3b8f4e" stroke-width="6"/><g fill="#ff8fb1"><circle cx="136" cy="170" r="5"/><circle cx="137" cy="140" r="5"/><circle cx="152" cy="106" r="5"/><circle cx="184" cy="106" r="5"/><circle cx="199" cy="140" r="5"/><circle cx="200" cy="170" r="5"/></g><g fill="#fff"><circle cx="136" cy="155" r="4.5"/><circle cx="142" cy="119" r="4.5"/><circle cx="168" cy="100" r="5"/><circle cx="194" cy="119" r="4.5"/><circle cx="200" cy="155" r="4.5"/></g></g><g data-t="20"><ellipse cx="86" cy="252" rx="21" ry="7" fill="#6f675b"/><ellipse cx="86" cy="249" rx="17" ry="5" fill="#2d2620"/><circle cx="86" cy="240" r="24" fill="url(#gw)"/><path d="M86 226q12 12 8 20-4 6-8 6t-8-6q-3-7 4-12 0 5 3 5 3-5 1-13z" fill="#f2662b"/><path d="M86 238q6 6 3 11h-7q-2-5 4-11z" fill="#ffd95a"/></g><g data-t="21"><path d="M124 246h128v16H124z" fill="#fff"/><path d="M120 240h136v8H120z" fill="#fdf3e0"/><path d="M124 252q8 7 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" stroke="#e8a020" stroke-width="2" fill="none"/><rect x="180" y="222" width="18" height="8" rx="2" fill="#ffd1dc"/><rect x="176" y="230" width="26" height="10" rx="2" fill="#fff" stroke="#ffb3c7"/><circle cx="189" cy="219" r="3" fill="#e0483e"/><g fill="#c8553a"><rect x="136" y="233" width="6" height="7"/><rect x="152" y="233" width="6" height="7"/><rect x="218" y="233" width="6" height="7"/><rect x="236" y="233" width="6" height="7"/></g></g><g data-t="23"><path d="M270 244h72l6 14h-84z" fill="#7a4a26"/><circle cx="292" cy="236" r="12" fill="#f3e1bd" stroke="#8a4b22" stroke-width="3"/><path d="M322 246q-10-1-9-9 1-6 8-6 7 1 7 8 0 7-6 7z" fill="#b5652b"/><path d="M323 231l8-34" stroke="#5b3419" stroke-width="4"/><path d="M328 201l7 2" stroke="#5b3419" stroke-width="3"/><circle cx="320" cy="239" r="3" fill="#3c2412"/></g><g data-t="1"><path d="M58 196q-6-4-4-12" stroke="#e58a3a" stroke-width="4" fill="none" stroke-linecap="round" transform="translate(-42 64)"/><g transform="translate(-42 64)"><ellipse cx="67" cy="196" rx="11" ry="7" fill="#e58a3a"/><circle cx="79" cy="189" r="6.5" fill="#e58a3a"/><path d="M74 185l1-7 4 4zM80 182l5-4 0 7z" fill="#e58a3a"/><circle cx="78" cy="188.5" r="1" fill="#222"/><circle cx="82" cy="188.5" r="1" fill="#222"/><path d="M62 190v5M67 189v6" stroke="#b86420" stroke-width="2"/></g></g></svg>`;
+/* ===== چایخانه‌ی بندر — بازی ادغام یک‌نفره، بدون انرژی و بدون زمان ===== */
+const W=7,H=8,N=W*H,MAXL=8;
+const C={
+tea:{g:'سماور',n:'نوشیدنی‌ها',i:[['🍃','برگ چای'],['🍵','چای سبز'],['☕','چای لب‌سوز'],['🫖','قوری چای'],['🧃','آب‌میوه'],['🥤','شربت خنک'],['🧋','شیرچای یخی'],['🍹','شربت شاهانه']]},
+bake:{g:'تنور',n:'نان و پخت',i:[['🌾','خوشه‌ی گندم'],['🍞','نان تازه'],['🥖','نان باگت'],['🥐','کرواسان'],['🥯','نان کنجدی'],['🥪','ساندویچ'],['🥧','پای خانگی'],['🍕','پیتزای تنوری']]},
+fruit:{g:'باغچه',n:'میوه‌ها',i:[['🌱','جوانه'],['🍒','گیلاس'],['🍓','توت‌فرنگی'],['🍊','پرتقال'],['🍎','سیب سرخ'],['🍇','انگور'],['🍍','آناناس'],['🍉','هندوانه‌ی یلدا']]},
+sweet:{g:'قنادی',n:'شیرینی‌ها',i:[['🍬','آب‌نبات'],['🍪','کلوچه'],['🍩','دونات'],['🍮','کرم‌کارامل'],['🍨','بستنی'],['🧁','کاپ‌کیک'],['🍰','کیک خامه‌ای'],['🎂','کیک جشن']]},
+grill:{g:'منقل',n:'کبابی',i:[['🧅','پیاز'],['🍅','گوجه'],['🍆','بادمجان'],['🍳','نیمرو'],['🍢','کباب سیخی'],['🍗','جوجه‌کباب'],['🍛','چلوخورش'],['🥘','دیگ مهمانی']]},
+sea:{g:'تور ماهیگیری',n:'دریایی‌ها',i:[['🐚','صدف'],['🦐','میگو'],['🐟','ماهی تازه'],['🍤','میگو سوخاری'],['🍣','سوشی'],['🍲','سوپ ماهی'],['🍱','سینی دریایی'],['🦪','صدف مروارید']]}
+};
+const CK=Object.keys(C);
+const GS={
+tea:'<path d="M20 58h24v-5H20z" fill="#9c6b16"/><path d="M14 27q-5 22 9 27h18q14-5 9-27z" fill="#eab735"/><path d="M18 30q-3 14 5 20" stroke="#fff3c0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M11 23h42v6H11z" rx="3" fill="#b9821f"/><path d="M22 23q0-9 10-9t10 9z" fill="#eab735"/><path d="M25 13h14l-2-9H27z" fill="#fff"/><path d="M26 7h12M25 11h14" stroke="#1f9aa3" stroke-width="2"/><path d="M12 36H5M52 36h7" stroke="#b9821f" stroke-width="4" stroke-linecap="round"/><path d="M32 42v7M28 42h8" stroke="#7a5510" stroke-width="3" stroke-linecap="round"/>',
+bake:'<path d="M6 58q-2-44 26-44t26 44z" fill="#d08a55"/><path d="M12 30h9M44 28h9M8 46h7M49 46h8M27 19h10" stroke="#a3623a" stroke-width="3" stroke-linecap="round"/><path d="M17 58q-1-28 15-28t15 28z" fill="#3a1d12"/><path d="M32 36q11 10 7 22H25q-6-9 7-22z" fill="#f2662b"/><path d="M32 45q6 7 3 13h-7q-3-6 4-13z" fill="#ffd95a"/><path d="M4 57h56v4H4z" fill="#8a4e2b"/>',
+fruit:'<path d="M20 34q-14-4-12-18 13 1 15 15 0-20 10-25 8 9 1 25 6-14 19-13 0 14-15 17z" fill="#3f9d55"/><circle cx="14" cy="28" r="5" fill="#e0483e"/><circle cx="33" cy="22" r="5" fill="#ffb02e"/><circle cx="50" cy="29" r="5" fill="#e0483e"/><path d="M6 34h52l-5 25H11z" fill="#b7793f"/><path d="M8 42h48M10 50h44" stroke="#7a4a26" stroke-width="2.500"/><path d="M22 34l2 25M42 34l-2 25" stroke="#7a4a26" stroke-width="2.500"/>',
+sweet:'<path d="M10 28h44l-4 32H14z" fill="#ff8fb1"/><path d="M18 28l2 32M32 28v32M46 28l-2 32" stroke="#fff" stroke-width="4"/><path d="M6 24h52v7H6z" fill="#d94f7d"/><circle cx="20" cy="17" r="7" fill="#7cd6c6"/><path d="M20 10a7 7 0 0 1 0 14" fill="#fff"/><circle cx="44" cy="17" r="7" fill="#ffd95a"/><path d="M44 10a7 7 0 0 1 0 14" fill="#fff"/><circle cx="32" cy="13" r="8" fill="#e0483e"/><path d="M32 5a8 8 0 0 1 0 16" fill="#fff"/>',
+grill:'<path d="M18 38L9 60M46 38l9 22" stroke="#444" stroke-width="4" stroke-linecap="round"/><path d="M5 28h54q-2 16-14 16H19Q7 44 5 28z" fill="#5a5a66"/><path d="M8 28h48" stroke="#ff7a3c" stroke-width="5"/><path d="M4 22h56" stroke="#c9c9d2" stroke-width="2.500"/><path d="M16 17h32" stroke="#c9c9d2" stroke-width="2"/><rect x="17" y="12" width="9" height="10" rx="4" fill="#9a4a22"/><rect x="28" y="12" width="9" height="10" rx="4" fill="#e0483e"/><rect x="39" y="12" width="9" height="10" rx="4" fill="#9a4a22"/><path d="M22 7q-3-3 0-6M42 7q-3-3 0-6" stroke="#999" stroke-width="2" fill="none"/>',
+sea:'<path d="M4 40h56l-9 18H14z" fill="#c2452d"/><path d="M4 40h56l-2 5H6z" fill="#fff"/><path d="M14 40Q12 14 32 8q20 6 18 32z" fill="#5fb8d6" opacity=".55"/><path d="M14 40Q12 14 32 8q20 6 18 32M23 40q-3-20 9-32M41 40q3-20-9-32M14 30h36M18 20h28" stroke="#1c5c7d" stroke-width="2" fill="none"/><path d="M24 32q7-7 14 0l5-3v8l-5-3q-7 6-14-2z" fill="#ffb02e"/><circle cx="28" cy="31.500" r="1.300" fill="#222"/>'};
+const gsvg=c=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+GS[c]+'</svg>';
+const WEB='<svg class="web" viewBox="0 0 40 40"><g stroke="#fff" stroke-width="1" fill="none"><path d="M0 0l40 40M0 0l40 16M0 0l16 40M0 0h40M0 0v40M12 0q0 9-7 12M12 0q2 8-3 9L0 12M24 0q2 9-2 9-4 4-13 13-1 4-9 2M36 0q3 14-3 13-5 9-20 20 0 6-13 3"/></g></svg>';
+// شخصیت‌ها: شکلک، اسم، از کدام مرحله مشتری می‌شود، حرف‌های درِگوشی
+const P={
+n:['👩🏻‍🍳','نیلوفر'],
+kh:['👵🏻','خاله مهری',0,['چای را که عجله‌ای بریزی، قهر می‌کند.','من که اهل غیبت نیستم… ولی بنشین تا برایت بگویم.','جوان که بودم، برای این سماور صف می‌بستند.']],
+pa:['💁🏻‍♀️','پری آرایشگر',0,['قول بده به کسی نگویی… به همه بگو!','شنیده‌ام شهردار کلاه‌گیس دارد. باد دیروز خبرش را پخش کرد.','من راز نگه می‌دارم؛ فقط دسته‌جمعی نگه می‌دارم.','موهای خانم معلم رنگ شده. رنگش محرمانه است: شاه‌توتی.']],
+ar:['👷🏻‍♂️','آرش نجار',2,['این صندلی لق نیست؛ دارد می‌رقصد.','آن پنجره را سه بار اندازه گرفتم. فقط برای دقت!','پری به همه گفته من هر روز می‌آیم اینجا. خب… راست می‌گوید.']],
+sa:['👧🏻','سارا کارآگاه',1,['ردّ پای کوچکی دیدم. یا گربه بوده، یا یک دزد خیلی کوچک.','همه مظنون‌اند، جز شیرینی‌ها.','دفترچه‌ام پر شد. دفترچه‌ی دوم را باز کردم.']],
+ho:['👨🏻‍🦳','هوشنگ نامه‌رسان',4,['چهل سال است در می‌زنم، هنوز سگ‌ها مرا نمی‌شناسند.','کارت‌پستال‌ها را نمی‌خوانم. فقط نگاهشان می‌کنم. با دقت.','یک نفر در بندر هر هفته برای خودش نامه می‌فرستد!']],
+bi:['🧕🏻','بی‌بی گل',5,['گل‌ها از آدم‌ها رازدارترند.','من چیزی ندیدم. ساعت پنج و ربع هم ندیدم.','نرگس‌هایم امسال زود باز شد. حتماً خبری در راه است.']],
+ro:['👨🏻‍✈️','ناخدا رستم',7,['دریا هر چیزی را پس می‌دهد؛ فقط دیر.','یک بار نهنگی دیدم به بزرگی شهرداری. کم‌کارتر از شهرداری هم نبود.','چای این‌جا مزه‌ی ساحل می‌دهد.']],
+ka:['🤵🏻','کامران',12,['آمده‌ام فقط بررسی کنم. یک بررسی دیگر هم لطفاً.','به کسی نگویید مرا اینجا دیده‌اید.','چای کافه‌ام خوب است. مال شما… متأسفانه بهتر است.']],
+ja:['👨🏻‍🌾','عمو جعفر ماهیگیر',0,['ماهی دیروز این‌قدر بود! نه، این‌قدر!','قایق همسایه دیشب بی‌سروصدا بیرون رفت…','تور من سوراخ نیست، دست‌ودل‌باز است.']],
+mo:['👩🏻‍🏫','خانم معلم',1,['یکی از شاگردانم نوشته بندر گنج دارد. نمره‌ی کامل دادم.','املای کاغذهای بی‌امضا بی‌غلط است. مظنون‌ها کم شدند!','نه، موهایم رنگ نشده. این نور چراغ است.']],
+do:['👨🏻‍⚕️','دکتر نادری',3,['نسخه: روزی دو استکان، همراه یک خبر تازه.','نصف بندر سرماخورده؛ نصف دیگر کنجکاو است.','قندتان را کم کنید. از فردا.']],
+le:['👩🏻‍🎨','لیلا نقاش',6,['دارم چهره‌ی پری را می‌کشم. دهانش را نمی‌توانم بسته بکشم.','رنگ غروب امروز را هیچ‌کس باور نمی‌کند.','در تابلوی قدیمی شهرداری یک گربه قایم شده. ملوس است!']],
+ma:['👦🏻','ماهان',2,['من چیزی را نشکستم. خودش شکست.','گربه‌ی شما یک کاغذ در دهانش داشت!','مادرم گفته یک شیرینی. نگفته چه اندازه.']],
+mal:['🐈','ملوس'],note:['✉️','کاغذ بی‌امضا'],post:['📖','']};
+const CUST=Object.keys(P).filter(k=>P[k][3]);
+const INTRO=[['n','بعد از ده سال برگشتم به بندر مروارید. بوی دریا همان است، ولی چایخانه‌ی خاله مهری…'],['kh','پنجاه سال اینجا چای دم کردم. حالا نوبت توست، دختر! این هم کلید. فقط… دفتر دستورهایم گم شده.'],['pa','سلام! من پری‌ام، آرایشگر محل. هر خبری بخواهی پیش من است. می‌گویند دفتر را دزدیده‌اند!'],['n','پس اول سماور را روشن می‌کنیم، بعد راز این بندر را.']];
+const CH=['کلید زنگ‌زده','کاغذ بی‌امضا','رقیب روبه‌رو','نامه‌ی سی‌ساله','شب طوفان','عروسی در بندر'];
+// هر فصل ۴ بازسازی: شکلک، عنوان، توضیح، گفت‌وگو
+const T=[
+['🧹','نظافت چایخانه','تار عنکبوت‌ها و خرت‌وپرت‌ها را جمع کن.',[['n','زیر این همه گردوخاک یک گربه خوابیده بود!'],['kh','ملوس! هر کاغذی ببیند، برمی‌دارد و می‌برد. مواظب فاکتورهایت باش.'],['sa','من سارا هستم، کارآگاه محل. ردّ پای مشکوک پیدا کردم… البته مال گربه است.']]],
+['🪟','در و پنجره‌ی ارسی','شیشه‌های رنگی، مثل روز اول.',[['ar','نیلوفر؟ خودتی؟ من آرشم؛ همان که در مدرسه مدادهایت را می‌تراشید!'],['n','همان که همه‌شان را هم می‌شکست؟ بیا، این پنجره‌ها منتظر تو هستند.'],['pa','نجار محل سرخ شد! این خبر تا ظهر به اسکله می‌رسد.']]],
+['🖌️','تابلوی چایخانه','اسم خاله باید از دور دیده شود.',[['ka','به‌به، همسایه‌ی تازه. من کامرانم، صاحب کافه الماس. چای شما کیسه‌ای است؟'],['n','تازه‌دم است. مثل جواب‌هایم.'],['pa','شنیدم کامران می‌خواهد اینجا را بخرد. از خودش نشنیدم، از سه نفر دیگر شنیدم!']]],
+['🏮','فانوس جلوی در','شب‌ها هم مهمان داریم.',[['ho','یک پاکت زیر در بود. نه تمبر دارد، نه فرستنده. در چهل سال خدمت ندیده بودم!'],['note','«دفتر را کسی ندزدیده است. زیر نور بگردید.»'],['sa','پرونده باز شد! مظنون شماره‌ی یک: همه.'],['bi','من بی‌بی گل هستم، دخترم. برای شروع، یک باغچه‌ی میوه برایت آوردم.']]],
+['🎨','رنگ و کاشی دیوار','دیوار کرم و کاشی فیروزه‌ای.',[['ar','زیر رنگ قدیمی چیزی نوشته بود: «م + ر، تابستان سی سال پیش».'],['kh','آن… شوخی بچه‌ها بوده! چایت سرد نشود.'],['pa','خاله سرخ شد! «ر» کیست؟ من امشب نمی‌خوابم.']]],
+['🪑','میز و صندلی','دو میز برای ایوان.',[['bi','این گوشه را می‌شناسم. سی سال پیش یک ناخدا هر روز همین‌جا می‌نشست.'],['n','کدام ناخدا؟'],['bi','من که چیزی نگفتم! یک چای دیگر می‌آوری؟']]],
+['🧶','فرش دست‌باف','گرم و خوش‌رنگ.',[['ro','سلام. من… فقط آمده‌ام چای بخورم. سی سال است اینجا چای نخورده‌ام.'],['kh','رستم! قندان همان جای همیشگی است.'],['sa','رستم با «ر» شروع می‌شود. یادداشت شد.']]],
+['🪴','گلدان‌های دم در','کمی سبزی و رنگ.',[['mal','میو.'],['n','در خاک گلدان یک ورق از دفتر پیدا شد! دستور شیرینی‌های خاله است.'],['sa','گوشه‌اش جای دندان دارد. دندان‌های خیلی ریز…'],['kh','پس قنادی را راه بینداز، دختر!']]],
+['🪵','پیشخان تازه','جایی برای چیدن استکان‌ها.',[['ka','از فردا در کافه الماس چای مجانی است! ببینم چه کسی پیش شما می‌ماند.'],['ro','من می‌مانم. ملوان‌های اسکله هم می‌مانند.'],['pa','صف چایخانه به نانوایی رسید! کامران از پشت پرده نگاه می‌کند.']]],
+['✨','سماور بزرگ برنجی','یادگار سال‌های دور.',[['kh','این سماور را کسی برایم هدیه آورد و بی‌خداحافظی رفت به دریا.'],['n','ناخدا رستم؟'],['kh','گفتم «کسی». نگفتم چه کسی!']]],
+['🖼️','قاب عکس قدیمی','از ته صندوق پیدا شد.',[['sa','در این عکس خاله هست، ناخدا هست و… یک پسربچه با پاپیون!'],['pa','آن پاپیون را می‌شناسم! کامران هنوز هم می‌بندد.'],['ka','بله، خاله مهری به من چای ریختن یاد داد. راضی شدید؟']]],
+['💡','ریسه‌ی چراغ','کل ایوان روشن می‌شود.',[['ka','راستش نمی‌خواستم اینجا را بخرم که خرابش کنم. می‌خواستم نجاتش بدهم.'],['n','پس به‌جای رقابت، کباب شب‌های چهارشنبه با تو!'],['ka','منقلم را هم می‌آورم. به کسی نگویید گریه کردم؛ دود بود.'],['note','«نزدیک شدید. حالا دنبال نامه‌ای بگردید که هیچ‌وقت نرسید.»']]],
+['🪚','ایوان چوبی','تخته‌های نو، بی‌جیرجیر.',[['ho','نامه‌ای که نرسید؟ امکان ندارد. من در چهل سال فقط یک نامه گم کرده‌ام.'],['sa','چه سالی؟'],['ho','سی سال پیش… ای وای.']]],
+['🛋️','تخت و پشتی','جای لم دادن بعد از ناهار.',[['ar','زیر تخت قدیمی یک صندوق قفل بود. برای باز کردنش پنج دقیقه وقت می‌خواهم.'],['n','پنج دقیقه‌ی تو یعنی فردا؟'],['ar','یعنی تا تو یک چای بریزی. تویش کیف قدیمی نامه‌رسان بود!']]],
+['⛲','حوض و فواره','با دو ماهی قرمز.',[['ro','سی سال پیش نوشتم: «اگر جوابت بله است، فانوس دریایی را روشن کن.» روشن نشد. من هم رفتم.'],['kh','رستم… هیچ نامه‌ای به دست من نرسید.'],['pa','صبر کنید! صبر کنید تا دستمال بیاورم!']]],
+['⛱️','سایبان راه‌راه','آفتاب ظهر بندر شوخی ندارد.',[['ho','نامه در آستر کیف مانده بود. مهری خانم، با سی سال تأخیر… بفرمایید.'],['kh','بگذارید تنها بخوانمش.'],['ro','من می‌روم دریا. تور تازه‌ام را هم برای آشپزخانه‌ی شما گذاشتم.']]],
+['🏠','سقف سفالی','پیش از آنکه باران برسد.',[['ar','سقف آماده شد. به‌موقع هم شد؛ ابرها را ببین!'],['kh','رستم هنوز روی دریاست!'],['ka','همه‌ی چراغ‌های کافه الماس را روشن می‌کنم تا راه را ببیند.']]],
+['🗼','فانوس دریایی','سی سال است خاموش مانده.',[['n','کلید فانوس را پیدا کردم. فقط باید یکی برود بالا.'],['kh','بده به من. این بار خودم روشنش می‌کنم.'],['sa','روشن شد! صبر کنید… در نامه، فانوس روشن یعنی «بله»!']]],
+['⛵','قایق ناخدا','تعمیر بعد از طوفان.',[['ro','نور فانوس را دیدم و راه را پیدا کردم. یعنی… بله؟'],['kh','نامه‌ات را سی سال دیر خواندم. جوابم دیر نشده.'],['pa','بزرگ‌ترین خبر عمرم است و از گریه نمی‌توانم تعریفش کنم!']]],
+['🔥','آتشدان','برای شب‌های خنک ساحل.',[['sa','ملوس را تعقیب کردم! بقیه‌ی دفتر را پشت آتشدان قایم کرده بود.'],['mal','میو؟'],['n','پس دزد دفتر گربه بود. ولی کاغذهای بی‌امضا را چه کسی می‌نوشت؟']]],
+['🍽️','میز بزرگ مهمانی','همه‌ی بندر دعوت‌اند.',[['sa','دست‌خط کاغذها را با کارت‌های گل‌فروشی مقایسه کردم. یکی است!'],['bi','خب بله، من بودم! سی سال صبر کردم این دو نفر حرف بزنند. حوصله‌ام سر رفت.'],['n','و می‌دانستید دفتر پیش ملوس است؟'],['bi','عزیزم، من همه‌چیز را می‌دانم. فقط نمی‌گویم.']]],
+['💐','طاق گل','کار مشترک بی‌بی گل و آرش.',[['ar','این طاق برای خاله است. ولی… یکی دیگر هم بلدم بسازم.'],['n','اول این یکی را تمام کن، بعد حرف می‌زنیم.'],['pa','شنیدم! همه‌اش را شنیدم!']]],
+['🎶','ساز و سکو','بدون موسیقی که عروسی نمی‌شود.',[['ka','کافه الماس امشب تعطیل است. با همه‌ی مشتری‌ها آمده‌ام اینجا.'],['ho','کارت‌های دعوت را خودم بردم. این بار همه رسید! دو بار شمردم.']]],
+['🎆','آتش‌بازی','شب عروسی خاله مهری و ناخدا رستم.',[['kh','نیلوفر جان، چایخانه مال توست. فقط چای را کم‌رنگ نکن.'],['ro','و یک میز رو به دریا برای ما نگه دار.'],['n','همان گوشه‌ی همیشگی.'],['post','پایان داستان! ولی چایخانه باز است و سفارش‌ها تمامی ندارند. ممنون که بازی کردید 🫖']]]
+];
+const COST=[20,45,70,110,130,160,200,240,280,330,380,440,480,540,600,680,740,820,900,1000,1100,1200,1350,1500];
+const UNL={4:'fruit',8:'sweet',12:'grill',16:'sea'};
+const UPC=[0,60,180,420,900];
+const VAL=[0,4,7,12,20,34,57,95,160],SELL=[0,0,1,2,4,7,12,20,35];
+// احتمال سطح آیتمی که هر ابزار می‌دهد، بر اساس سطح ابزار
+const GP=[0,[1],[.6,.4],[.35,.35,.3],[.15,.3,.33,.22],[.08,.17,.28,.27,.2]];
+const KEY='chai';
+let S=null,cs=48,uid=1,sel=-1,undo=null,msg=null;
+const rnd=n=>Math.floor(Math.random()*n);
+const unlocked=()=>CK.filter(c=>S.gen[c]);
+const isItem=x=>x&&x.k==='i';
+const snd=(f,d,v)=>{if(S&&S.snd)beep(f,d,v)};
+let svT=null;
+function save(now){clearTimeout(svT);const f=()=>{if(S)store.set(KEY,S)};now?f():svT=setTimeout(f,150)}
+addEventListener('pagehide',()=>{if(svT)save(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+
+function newState(){const s={v:1,b:Array(N).fill(null),coins:0,task:0,orders:[],bag:[],bagN:4,q:[],gen:{tea:1,bake:1},seen:{},n:0,snd:true,hint:true,tut:0,talk:0};
+ for(let i=0;i<N;i++){const r=Math.floor(i/W),c=i%W;if(r<2||r>5||c<1||c>5)s.b[i]={k:'x'}}
+ s.b[2*W+2]={k:'g',c:'tea'};s.b[2*W+4]={k:'g',c:'bake'};
+ S=s;S.orders=[mkOrder([['tea',2]],'pa'),mkOrder([['bake',2]],'ja'),mkOrder([['tea',3]],'kh')];return s}
+function load(){const s=store.get(KEY,null);if(s&&s.v===1&&Array.isArray(s.b)&&s.b.length===N)S=s;else newState();S.b.forEach(x=>{if(x)x.u=uid++})}
+
+/* ---- سفارش‌ها ---- */
+function mkOrder(its,who){let v=its.reduce((a,x)=>a+VAL[x[1]],0);if(its.length>1)v*=1.1;return{w:who,i:its,p:Math.round(v*1.5+6),t:rnd(P[who][3].length)}}
+function maxOrderL(){const t=S.task;return t<1?2:t<3?3:t<6?4:t<11?5:t<17?6:t<24?7:8}
+function newOrder(){
+ const M=maxOrderL(),m=Math.max(2,M-3),t=S.task,cap=Math.pow(2,M-1)*1.5;
+ const busy=S.orders.map(o=>o.w),ws=CUST.filter(k=>P[k][2]<=t&&!busy.includes(k)),r=Math.random();
+ const cnt=t<2?1:t<8?(r<.55?1:2):(r<.35?1:r<.8?2:3);
+ const cur=S.orders.flatMap(o=>o.i.map(x=>x[0]+x[1]));
+ for(let tries=0;tries<40;tries++){const its=[];let e=0;
+  shuffle(unlocked()).slice(0,cnt).forEach(c=>{const top=Math.min(M,S.gen[c]+3);let l=Math.min(top,m+rnd(top-m+1));if(l<1)l=1;its.push([c,l]);e+=Math.pow(2,l-1)});
+  if(e>cap&&its.length>1)continue;
+  if(tries<20&&its.some(x=>cur.includes(x[0]+x[1])))continue;
+  return mkOrder(its,pick(ws.length?ws:CUST.slice(0,2)))}
+ return mkOrder([['tea',m]],'pa')}
+function stock(){const s={};S.b.forEach((x,i)=>{if(isItem(x)&&!x.d)(s[x.c+x.l]=s[x.c+x.l]||[]).push(i)});return s}
+function orderState(o,st){const u={};return o.i.map(([c,l])=>{const k=c+l;u[k]=(u[k]||0)+1;return (st[k]||[]).length>=u[k]})}
+function deliver(oi){const o=S.orders[oi],st=stock();if(!o||!orderState(o,st).every(Boolean))return false;
+ o.i.forEach(([c,l])=>{const i=st[c+l].pop();burst(i);S.b[i]=null});
+ S.coins+=o.p;S.n++;undo=null;sel=-1;msg={e:P[o.w][0],b:P[o.w][1],t:'«'+P[o.w][3][o.t]+'»'};
+ S.orders.splice(oi,1);const no=newOrder();no.fresh=1;S.orders.splice(oi,0,no);
+ if(S.n%6===0)give({k:'p',n:4});if(S.n%20===0)give({k:'j'});
+ if(S.tut===2)S.tut=3;snd(784,.12);setTimeout(()=>snd(1046,.2),110);bump();after();return true}
+function give(x){const i=near(rnd(N));if(i<0)S.q.push(x);else{x.u=uid++;x.sp=1;S.b[i]=x}}
+
+/* ---- تخته ---- */
+function near(i){const r=Math.floor(i/W),c=i%W;let b=-1,bd=1e9;for(let j=0;j<N;j++)if(!S.b[j]){const d=Math.hypot(Math.floor(j/W)-r,j%W-c)+Math.random()*.01;if(d<bd){bd=d;b=j}}return b}
+function seen(c,l){const k=c+l;if(!S.seen[k]){S.seen[k]=1;if(l>=4)msg={e:C[c].i[l-1][0],b:'خوراکی تازه: '+C[c].i[l-1][1],t:l===MAXL?'بالاترین سطح! 👑':'به دفتر خوراکی‌ها اضافه شد. جایزه: 🪙 '+fa(l*2)};if(l>=4)S.coins+=l*2;return l>=4}return false}
+function put(i,c,l,from){S.b[i]={k:'i',c,l,u:uid++,sp:1,from};seen(c,l)}
+function roll(pr){let r=Math.random();for(let i=0;i<pr.length;i++){r-=pr[i];if(r<0)return i+1}return pr.length}
+function produce(i){const x=S.b[i];if(!x)return false;const j=near(i);
+ if(j<0){msg={e:'🧺',b:'تخته پر است!',t:'چیزهای مثل هم را ادغام کن، بفروش یا در کیف بگذار.'};sel=-1;snd(200,.15);renderInfo();return false}
+ if(x.k==='g')put(j,x.c,roll(GP[S.gen[x.c]]),i);
+ else if(x.k==='p'){const c=pick(unlocked());put(j,c,Math.min(S.gen[c]+2,1+rnd(3)+(S.task>10?1:0)),i);if(--x.n<=0){S.b[i]=null;sel=-1}}
+ else return false;
+ if(S.tut===0&&S.b[j].c==='tea'&&S.b.filter(y=>isItem(y)&&!y.d&&y.c==='tea'&&y.l===1).length>1)S.tut=1;
+ undo=null;snd(520+rnd(80),.05,.12);after();return true}
+function canMerge(a,b){if(!a||!b||a===b)return false;if(a.d)return false;
+ if(a.k==='j')return isItem(b)&&b.l<MAXL;if(b.k==='j')return isItem(a)&&a.l<MAXL;
+ return isItem(a)&&isItem(b)&&a.c===b.c&&a.l===b.l&&a.l<MAXL}
+function openAround(i){const r=Math.floor(i/W),c=i%W;[[0,1],[0,-1],[1,0],[-1,0]].forEach(([a,b])=>{const y=r+a,x=c+b;if(y<0||x<0||y>=H||x>=W)return;const j=y*W+x,q=S.b[j];if(q&&q.k==='x'){const ch=pick(unlocked());S.b[j]={k:'i',c:ch,l:1+rnd(Math.min(3,S.gen[ch]+1)),d:1,u:uid++,sp:1}}})}
+function merge(a,b){const x=S.b[a],y=S.b[b],it=x.k==='j'?y:x;const c=it.c,l=it.l+1;S.b[a]=null;S.b[b]={k:'i',c,l,u:uid++,pop:1};const nw=seen(c,l);openAround(b);burst(b);
+ snd(420*Math.pow(1.122,l*1.5),.14);undo=null;sel=nw?-1:b;if(!nw)msg=null;if(S.tut<=1)S.tut=2;after()}
+function moveTo(a,b){const x=S.b[a],y=S.b[b];
+ if(a===b)return;if(canMerge(x,y))return merge(a,b);
+ if(y&&(y.k==='x'||y.d)){snd(200,.08);sel=b;return after()}
+ S.b[b]=x;S.b[a]=y||null;sel=b;undo=null;after()}
+function sell(i){const x=S.b[i];if(!isItem(x)||x.d)return;S.b[i]=null;S.coins+=SELL[x.l];undo={x,i,p:SELL[x.l]};sel=-1;msg={e:'🗑️',b:C[x.c].i[x.l-1][1]+(SELL[x.l]?' فروخته شد':' کنار گذاشته شد'),t:'اشتباه شد؟ می‌توانی برگردانی.',undo:1};snd(330,.08);bump();after(true)}
+function unsell(){if(!undo)return;const i=S.b[undo.i]?near(undo.i):undo.i;if(i<0)return;S.b[i]=undo.x;S.coins-=undo.p;undo=null;msg=null;sel=i;after()}
+function toBag(i){const x=S.b[i];if(!isItem(x)||x.d)return;if(S.bag.length>=S.bagN){msg={e:'🎒',b:'کیف پر است',t:'روی کیف بزن تا جای بیشتری بخری.'};sel=-1;return after()}S.bag.push({c:x.c,l:x.l});S.b[i]=null;sel=-1;undo=null;msg=null;snd(600,.06);after()}
+function fromBag(k){const j=near(N/2|0);if(j<0)return false;const x=S.bag.splice(k,1)[0];put(j,x.c,x.l);after();return true}
+function upgrade(c){const g=S.gen[c],p=UPC[g];if(!p||S.coins<p)return false;S.coins-=p;S.gen[c]++;msg={e:gsvg(c),b:C[c].g+' ارتقا یافت! سطح '+fa(S.gen[c]),t:'از این به بعد بیشتر، خوراکی سطح بالا می‌دهد.'};snd(660,.1);setTimeout(()=>snd(990,.18),90);bump();S.b.forEach((x,i)=>{if(x&&x.k==='g'&&x.c===c){burst(i);x.pop=1}});after();return true}
+function after(){
+ while(S.q.length){const j=near(rnd(N));if(j<0)break;const x=S.q.shift();x.u=uid++;x.sp=1;S.b[j]=x}
+ save();render()}
+
+/* ---- نمایش ---- */
+const board=$('#board'),els=new Map();
+function layout(){if(!$('#play').classList.contains('on'))return;const sc=$('#play');const w=Math.min(sc.clientWidth,560)-12;
+ const used=[...sc.children].filter(e=>!e.classList.contains('boardBox')&&!e.classList.contains('orders')).reduce((a,e)=>a+e.offsetHeight,0);
+ const gap=parseFloat(getComputedStyle(sc).rowGap)||8,mo=innerHeight<=640?80:88;
+ cs=Math.max(28,Math.floor(Math.min(w/W,(sc.clientHeight-used-gap*3-mo-12)/H)));
+ board.style.width=cs*W+'px';board.style.height=cs*H+'px';board.style.backgroundSize=cs*2+'px '+cs*2+'px';render()}
+const xy=i=>'translate('+(i%W)*cs+'px,'+Math.floor(i/W)*cs+'px)';
+function inner(x,nd){
+ if(x.k==='x')return'<div class="crate"></div>';
+ if(x.k==='g')return gsvg(x.c)+'<span class="lv gv">'+fa(S.gen[x.c])+'</span>';
+ if(x.k==='j')return'<span class="gl">🌟</span>';
+ if(x.k==='p')return'<span class="gl">🎁</span><span class="lv">×'+fa(x.n)+'</span>';
+ return'<span class="gl">'+C[x.c].i[x.l-1][0]+'</span>'+(x.d?WEB:'')+(nd?'<span class="need">✓</span>':'')+'<span class="lv">'+fa(x.l)+'</span>'}
+let dragEl=null;
+function render(){
+ if(!$('#play').classList.contains('on'))return;
+ const need={};S.orders.forEach(o=>o.i.forEach(([c,l])=>need[c+l]=1));const live=new Set();
+ S.b.forEach((x,i)=>{if(!x)return;live.add(x.u);let e=els.get(x.u);const nd=isItem(x)&&!x.d&&need[x.c+x.l];
+  const key=x.k+(x.c||'')+(x.l||'')+(x.d||'')+(nd||'')+(x.n||'')+(x.k==='g'?S.gen[x.c]:'');
+  if(!e){e=document.createElement('div');e.innerHTML='<div class="in"></div>';els.set(x.u,e);board.appendChild(e);
+   if(x.from!=null){e.className='it';e.style.transform=xy(x.from);e.style.width=e.style.height=cs+'px';e.getBoundingClientRect();delete x.from}}
+  if(e.dataset.k!==key){e.dataset.k=key;e.firstChild.innerHTML=inner(x,nd);e.className='it'+(x.d?' dust':'')+(isItem(x)&&x.l===MAXL?' max':'')}
+  if(x.sp){e.classList.add('spawn');delete x.sp}if(x.pop){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');delete x.pop}
+  e.style.width=e.style.height=cs+'px';e.style.fontSize=Math.round(cs*.68)+'px';e.querySelectorAll('.lv').forEach(q=>q.style.fontSize=Math.max(9,Math.round(cs*.22))+'px');
+  if(e!==dragEl)e.style.transform=xy(i)});
+ els.forEach((e,u)=>{if(!live.has(u)){e.remove();els.delete(u)}});
+ const s=$('#sel'),sx=sel>=0?S.b[sel]:null;if(sel>=0&&!sx)sel=-1;s.style.display=sx?'block':'none';if(sx){s.style.width=s.style.height=cs+'px';s.style.transform=xy(sel)}
+ renderOrders();renderInfo();renderTop()}
+function renderTop(){const c='🪙 '+fa(S.coins);$('#coin').textContent=c;$('#coin2').textContent=c;
+ const b=$('#cafeBtn'),cost=COST[S.task];b.firstChild.style.transform='scaleX('+(cost?Math.min(1,S.coins/cost):1)+')';b.classList.toggle('ready',!!cost&&S.coins>=cost);b.lastChild.textContent=cost?'🔨 '+(S.coins>=cost?'بازسازی!':'بازسازی'):'🫖 چایخانه'}
+function bump(){const e=$('#coin');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+const SHORT=n=>n.startsWith('بی‌بی')?n:n.split(' ')[/^(خاله|ناخدا|عمو|خانم|دکتر)/.test(n)?1:0];
+function renderOrders(){const st=stock(),box=$('#orders');box.innerHTML='';
+ S.orders.forEach((o,k)=>{const ok=orderState(o,st),rd=ok.every(Boolean);const d=document.createElement('button');d.type='button';d.className='ord'+(rd?' ready':'')+(o.fresh?' new':'');delete o.fresh;
+  d.innerHTML='<span class="who"><em>'+P[o.w][0]+'</em>'+SHORT(P[o.w][1])+'</span><span class="its" data-n="'+o.i.length+'">'+o.i.map(([c,l],j)=>'<span class="oi'+(ok[j]?' ok':'')+'">'+C[c].i[l-1][0]+'</span>').join('')+'</span><span class="pay">'+(rd?'تحویل ':'')+'🪙 '+fa(o.p)+'</span>';
+  d.onclick=()=>rd?deliver(k):orderSheet(k);box.appendChild(d)});
+ const r=$('#ring');r.style.display='none';if(S.tut===0||S.tut===1){const i=S.tut===0?S.b.findIndex(x=>x&&x.k==='g'&&x.c==='tea'):S.b.findIndex(x=>isItem(x)&&!x.d&&x.c==='tea'&&x.l===1);if(i>=0){r.style.display='block';r.style.width=r.style.height=cs+'px';r.style.transform=xy(i)}}}
+const TUT=[['👆','روی سماور بزن','دو تا برگ چای 🍃 بگیر. هر چقدر بزنی، تمام نمی‌شود!'],['🍃','ادغام کن','یک 🍃 را با انگشت روی 🍃 دیگر بکش تا 🍵 شود.'],['✅','سفارش را تحویل بده','وقتی کارت مشتری سبز شد، رویش بزن و سکه بگیر.'],['🔨','بازسازی کن','سکه کافی است! دکمه‌ی «بازسازی» بالای صفحه را بزن.']];
+function renderInfo(){const box=$('#info');let e='💬',b='',t='',btn=[];const x=sel>=0?S.b[sel]:null;
+ const add=(l,cls,fn,dis)=>btn.push([l,cls,fn,dis]);
+ const tut=S.tut<4&&!(S.tut===3&&S.coins<(COST[S.task]||0))?TUT[S.tut]:null;
+ if(x&&!(tut&&S.tut!==2)){
+  if(x.k==='g'){const g=S.gen[x.c],p=UPC[g];e=gsvg(x.c);b=C[x.c].g+' · سطح '+fa(g);t=p?'بزن یا نگه دار تا خوراکی بدهد':'بالاترین سطح 👑';if(p)add('ارتقا<br>🪙 '+fa(p),'go',()=>upgrade(x.c),S.coins<p)}
+  else if(x.k==='x'){e='📦';b='جعبه‌ی بسته';t='یک ادغام در خانه‌ی کناری، بازش می‌کند.'}
+  else if(x.k==='j'){e='🌟';b='ستاره‌ی جادویی';t='روی هر خوراکی بکش تا یک سطح بالا برود.'}
+  else if(x.k==='p'){e='🎁';b='هدیه';t='بزن تا خوراکی بدهد.'}
+  else{const it=C[x.c].i;e=it[x.l-1][0];b=it[x.l-1][1];
+   if(x.d)t='یک '+e+' مثل همین رویش بکش تا آزاد شود.';
+   else{t='سطح '+fa(x.l)+(x.l<MAXL?' · دو تا از این = '+it[x.l][0]:' · بالاترین سطح 👑');const i=sel;add(SELL[x.l]?'فروش<br>🪙 '+fa(SELL[x.l]):'🗑️','',()=>sell(i))}}}
+ else if(tut){[e,b,t]=tut}
+ else if(msg){e=msg.e;b=msg.b;t=msg.t;if(msg.undo&&undo)add('↩️ برگردان','go',unsell)}
+ else{b='چایخانه باز است';t='چیزهای مثل هم را روی هم بکش و سفارش‌ها را آماده کن.'}
+ box.className='info'+(tut&&!(x&&S.tut===2)?' tut':'');box.innerHTML='<div class="ie">'+e+'</div><div class="tx"><b></b><small class="l3"></small></div>';box.querySelector('b').textContent=b;box.querySelector('small').textContent=t;
+ btn.forEach(([l,c,f,d])=>{const q=document.createElement('button');q.type='button';q.className='ib '+c;q.innerHTML=l;q.disabled=!!d;q.onclick=f;box.appendChild(q)});
+ const bg=document.createElement('button');bg.type='button';bg.className='ib bag';bg.id='bagBtn';bg.setAttribute('aria-label','کیف');bg.innerHTML='🎒<br>'+fa(S.bag.length)+'/'+fa(S.bagN);bg.onclick=bagSheet;box.appendChild(bg)}
+function burst(i){if(!$('#play').classList.contains('on'))return;for(let k=0;k<7;k++){const s=document.createElement('i');s.className='spark';const a=k/7*6.28;s.style.left=(i%W+.5)*cs-3+'px';s.style.top=(Math.floor(i/W)+.5)*cs-3+'px';s.style.setProperty('--x',Math.cos(a)*cs*.8+'px');s.style.setProperty('--y',Math.sin(a)*cs*.8+'px');board.appendChild(s);setTimeout(()=>s.remove(),520)}}
+
+/* ---- لمس ---- */
+let D=null,idleT=null,lastAct=Date.now();
+const cellAt=(x,y)=>{const r=board.getBoundingClientRect(),c=Math.floor((x-r.left)/cs),q=Math.floor((y-r.top)/cs);return c<0||q<0||c>=W||q>=H?-1:q*W+c};
+function endHold(){if(D){clearTimeout(D.h);clearInterval(D.r)}}
+board.addEventListener('pointerdown',e=>{if(D||e.button>0)return;e.preventDefault();lastAct=Date.now();const i=cellAt(e.clientX,e.clientY);if(i<0)return;try{board.setPointerCapture(e.pointerId)}catch(_){}
+ D={id:e.pointerId,i,x:e.clientX,y:e.clientY,m:false,u:S.b[i]&&S.b[i].u};const x=S.b[i];
+ if(x&&x.k==='g')D.h=setTimeout(()=>{if(!D||D.m)return;D.held=true;sel=i;D.r=setInterval(()=>{if(!D||D.m||!produce(D.i))endHold()},170)},420)});
+board.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;
+ if(!D.m){if(Math.hypot(dx,dy)<Math.max(7,cs*.16)||D.held)return;const x=S.b[D.i];if(!x||x.k==='x'||x.d||x.u!==D.u)return;endHold();D.m=true;dragEl=els.get(x.u);if(dragEl)dragEl.classList.add('drag');$('#sel').style.display='none'}
+ if(dragEl)dragEl.style.transform='translate('+((D.i%W)*cs+dx)+'px,'+(Math.floor(D.i/W)*cs+dy)+'px)';
+ const bb=$('#bagBtn'),r=bb.getBoundingClientRect();D.bag=e.clientY>r.top-6&&e.clientX>r.left-14&&e.clientX<r.right+14;bb.classList.toggle('over',D.bag&&isItem(S.b[D.i]))});
+function up(e,cancel){if(!D||e.pointerId!==D.id)return;endHold();const d=D;D=null;lastAct=Date.now();
+ if(d.m){const de=dragEl;dragEl=null;if(de)de.classList.remove('drag');const x=S.b[d.i];
+  if(cancel||!x||x.u!==d.u)return render();
+  if(d.bag&&isItem(x))return toBag(d.i);
+  // هدف: مرکز آیتم کشیده‌شده؛ اگر زیر انگشت چیز قابل ادغام بود، آن ترجیح دارد
+  let j=cellAt(e.clientX,e.clientY);if(j<0)return render();
+  if(!canMerge(x,S.b[j])){const r=board.getBoundingClientRect(),cx=r.left+((d.i%W)+.5)*cs+e.clientX-d.x,cy=r.top+(Math.floor(d.i/W)+.5)*cs+e.clientY-d.y,k=cellAt(cx,cy);if(k>=0&&k!==d.i&&canMerge(x,S.b[k]))j=k}
+  if(j===d.i)return render();return moveTo(d.i,j)}
+ if(cancel||d.held)return render();
+ const x=S.b[d.i];msg=null;if(!x){sel=-1;return render()}
+ sel=d.i;if(x.k==='g'||x.k==='p')produce(d.i);else{snd(700,.03,.08);render()}}
+board.addEventListener('pointerup',e=>up(e));board.addEventListener('pointercancel',e=>up(e,true));
+board.addEventListener('contextmenu',e=>e.preventDefault());board.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+function findPair(){const m={};for(let i=0;i<N;i++){const x=S.b[i];if(!isItem(x)||x.l>=MAXL)continue;const k=x.c+x.l,p=m[k];if(p!=null&&canMerge(S.b[p].d?x:S.b[p],S.b[p].d?S.b[p]:x))return[p,i];if(p==null||S.b[p].d)m[k]=i}return null}
+setInterval(()=>{if(!S||!S.hint||D||!$('#play').classList.contains('on')||document.querySelector('.modal.on,#talk.on')||Date.now()-lastAct<7000||S.tut<2)return;const p=findPair();if(p){lastAct=Date.now()-1500;p.forEach(i=>{const e=els.get(S.b[i].u);if(e){e.classList.remove('hint');void e.offsetWidth;e.classList.add('hint')}})}},1000);
+
+/* ---- پنجره‌ها ---- */
+function modal(html,cls){const m=$('#mdl'),c=m.firstChild;c.className='card '+(cls||'');c.innerHTML=html;c.scrollTop=0;m.classList.add('on');c.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeM);return c}
+function closeM(){$('#mdl').classList.remove('on');lastAct=Date.now()}
+$('#mdl').addEventListener('click',e=>{if(e.target===$('#mdl'))closeM()});
+function orderSheet(k){const o=S.orders[k];const st=stock(),ok=orderState(o,st);
+ const c=modal('<h2>'+P[o.w][0]+' سفارش '+P[o.w][1]+'</h2><div class="list">'+o.i.map(([q,l],j)=>'<div class="li"><span><span style="font-size:26px;vertical-align:middle">'+C[q].i[l-1][0]+'</span> '+C[q].i[l-1][1]+'<br><small class="muted">از '+C[q].g+' · سطح '+fa(l)+(l>1?' · دو تا '+C[q].i[l-2][0]+' را ادغام کن':'')+'</small></span><b>'+(ok[j]?'✅':'')+'</b></div>').join('')+'</div><div class="sheetBtns" style="margin-top:12px"><button class="btn primary" data-close>باشد</button><button class="btn ghost small" id="swapO">🔄 این سفارش را عوض کن</button></div>');
+ c.querySelector('#swapO').onclick=()=>{closeM();S.orders.splice(k,1);const n=newOrder();n.fresh=1;S.orders.splice(k,0,n);after()}}
+const bagCost=()=>40*Math.pow(2,(S.bagN-4)/2);
+function bagSheet(){const cells=Array.from({length:S.bagN},(_,i)=>S.bag[i]?'<button data-b="'+i+'">'+C[S.bag[i].c].i[S.bag[i].l-1][0]+'</button>':'<button class="e" disabled></button>').join('');const p=bagCost();
+ const c=modal('<h2>🎒 کیف</h2><p class="muted" style="margin:0 0 10px;font-size:14px">خوراکی را روی دکمه‌ی کیف بکش تا اینجا بماند. برای برگرداندن، رویش بزن.</p><div class="bagG">'+cells+'</div><div class="sheetBtns">'+(S.bagN<16?'<button class="btn small" id="buyB" '+(S.coins<p?'disabled':'')+'>＋ دو جای بیشتر · 🪙 '+fa(p)+'</button>':'')+'<button class="btn primary" data-close>بستن</button></div>');
+ c.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(fromBag(+b.dataset.b))bagSheet();else{closeM();msg={e:'🧺',b:'تخته پر است!',t:'اول یک خانه خالی کن.'};sel=-1;renderInfo()}});
+ const y=c.querySelector('#buyB');if(y)y.onclick=()=>{S.coins-=p;S.bagN+=2;after();bagSheet()}}
+function colSheet(){const tot=CK.length*MAXL,have=Object.keys(S.seen).length;
+ const c=modal('<h2>📖 دفتر خوراکی‌ها · '+fa(have)+' از '+fa(tot)+'</h2><div class="list">'+CK.map(k=>{const g=S.gen[k];if(!g){const at=Object.keys(UNL).find(t=>UNL[t]===k);return'<div class="li"><span class="muted">🔒 '+C[k].n+'</span><small class="muted">پایان فصل '+fa(at/4)+'</small></div>'}const p=UPC[g];
+  return'<div class="li chain" style="display:block"><div class="ch">'+gsvg(k)+'<b>'+C[k].n+'<small>'+C[k].g+' · سطح '+fa(g)+' از ۵</small></b>'+(p?'<button class="ib go" data-u="'+k+'" '+(S.coins<p?'disabled':'')+'>ارتقا<br>🪙 '+fa(p)+'</button>':'<span>👑</span>')+'</div><div class="cg">'+C[k].i.map((x,j)=>S.seen[k+(j+1)]?'<div title="'+x[1]+'">'+x[0]+'</div>':'<div class="no">؟</div>').join('')+'</div></div>'}).join('')+'</div><div class="actbar" style="margin-top:4px"><button class="btn primary" data-close>بستن</button></div>');
+ c.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{upgrade(b.dataset.u);colSheet()})}
+function help(){modal('<h2>❔ راهنما</h2><div class="howto"><p>👆 روی <b>سماور</b> یا <b>تنور</b> بزن تا خوراکی بدهد؛ انگشتت را نگه داری، پشت‌سرهم می‌دهد.</p><p>🔗 دو خوراکی <b>مثل هم</b> را روی هم بکش تا یک سطح بالا برود.</p><p>📦 هر ادغام، جعبه‌های کناری را باز می‌کند. خوراکی تارگرفته را با یکی مثل خودش آزاد کن.</p><p>✅ سفارش که آماده شد، کارت مشتری سبز می‌شود. رویش بزن و 🪙 بگیر.</p><p>🔨 با سکه چایخانه را بازسازی کن تا داستان جلو برود، و ابزارها را ارتقا بده.</p><p>🎁 هر ۶ سفارش یک هدیه و هر ۲۰ سفارش یک 🌟 جادویی می‌گیری.</p><p>🎒 جا کم آمد؟ خوراکی را روی کیف بکش یا بفروش.</p><p class="fr">بدون انرژی، بدون انتظار، بدون زمان. بازی خودش ذخیره می‌شود.</p></div><button class="btn primary" data-close>فهمیدم</button>')}
+function menu(){sheet({title:'منوی بازی',buttons:[{label:'▶️ ادامه‌ی بازی',cls:'primary'},{label:'❔ راهنما',fn:help},{label:S.snd?'🔊 صدا: روشن':'🔇 صدا: خاموش',fn:()=>{S.snd=!S.snd;save();menu()}},{label:S.hint?'💡 راهنمایی خودکار: روشن':'💡 راهنمایی خودکار: خاموش',fn:()=>{S.hint=!S.hint;save();menu()}},{label:'🔄 شروع از اول',confirm:'همه‌چیز از اول شروع شود؟',confirmText:'سکه‌ها، بازسازی‌ها و داستان پاک می‌شود.',yes:'بله، از اول',fn:restart}]})}
+function restart(){const a=S.snd,h=S.hint;newState();S.snd=a;S.hint=h;S.b.forEach(x=>{if(x)x.u=uid++});els.forEach(e=>e.remove());els.clear();sel=-1;msg=null;undo=null;save(true);openPlay()}
+
+/* ---- داستان ---- */
+let TK=null;
+function talk(lines,done){TK={l:lines,k:-1,done};$('#talk').classList.add('on');nextLine()}
+function nextLine(){if(!TK)return;TK.k++;if(TK.k>=TK.l.length)return endTalk();const[w,t]=TK.l[TK.k],a=$('#tkA');a.textContent=P[w][0];a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');$('#tkB').className='bub'+(w==='note'?' note':'');$('#tkB b').textContent=P[w][1];$('#tkB p').textContent=t;snd(480+TK.k*30,.04,.08)}
+function endTalk(){const d=TK&&TK.done;TK=null;$('#talk').classList.remove('on');lastAct=Date.now();d&&d()}
+$('#talk').onclick=nextLine;$('#tkS').onclick=e=>{e.stopPropagation();endTalk()};
+
+/* ---- بازسازی ---- */
+function paint(box,fresh){box.querySelectorAll('[data-t]').forEach(g=>{const n=+g.dataset.t;g.classList.toggle('on',n<=S.task);g.classList.toggle('fresh',n===fresh)});box.querySelectorAll('[data-old]').forEach(g=>g.style.display=+g.dataset.old<=S.task?'none':'')}
+function openCafe(fresh){if(S.tut===3)S.tut=4;show('cafe');paint($('#scB'),fresh);renderTop();
+ const t=S.task,done=t>=T.length,ch=done?5:Math.floor(t/4);$('#chT').textContent='فصل '+fa(ch+1)+': '+CH[ch];$('#dots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(done||i<t%4?'on':'')+'"></i>').join('');
+ const c=$('#taskC'),bar=$('#cBar');bar.innerHTML='';
+ const btn=(l,cls,f,d)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=l;b.disabled=!!d;b.onclick=f;bar.appendChild(b)};
+ if(done){c.innerHTML='<div class="task"><span class="te">👑</span><span><b>چایخانه کامل شد!</b><small>'+fa(S.n)+' سفارش تحویل داده‌ای. بازی آزاد ادامه دارد: دفتر خوراکی‌ها را کامل کن.</small></span></div>';btn('برگشت به آشپزخانه','primary',openPlay)}
+ else{const x=T[t],p=COST[t];c.innerHTML='<div class="task"><span class="te">'+x[0]+'</span><span><b>'+x[1]+'</b><small>'+x[2]+'</small></span></div>';
+  if(S.coins>=p){btn('🔨 بازسازی · 🪙 '+fa(p),'primary',build);btn('برگشت به آشپزخانه','ghost small',openPlay)}else{btn('🪙 '+fa(p)+' لازم است · '+fa(p-S.coins)+' تا مانده','',()=>{},true);btn('برگشت به آشپزخانه','primary',openPlay)}}}
+function build(){const t=S.task,p=COST[t];if(t>=T.length||S.coins<p)return false;S.coins-=p;S.task++;undo=null;if(S.tut<4)S.tut=4;
+ const u=UNL[S.task];if(u&&!S.gen[u]){S.gen[u]=1;give({k:'g',c:u})}if(S.task%4===0){give({k:'p',n:6});give({k:'j'})}
+ save(true);snd(523,.12);setTimeout(()=>snd(659,.12),120);setTimeout(()=>snd(784,.25),240);openCafe(S.task);
+ $('#cBar').style.visibility='hidden';setTimeout(()=>{$('#cBar').style.visibility='';talk(T[t][3],()=>{if(u){msg={e:gsvg(u),b:'ابزار تازه: '+C[u].g,t:'روی تخته منتظر توست.'};modal('<div class="center"><div style="width:110px;margin:4px auto">'+gsvg(u)+'</div><h2 style="font-size:21px">ابزار تازه: '+C[u].g+'</h2><p class="muted" style="margin:0 0 12px">'+(S.task%4===0?'فصل '+fa(S.task/4)+' تمام شد! ':'')+'یک هدیه 🎁 و یک ستاره‌ی جادویی 🌟 هم گرفتی.</p></div><button class="btn primary" data-close>برویم آشپزخانه</button>').querySelector('[data-close]').onclick=()=>{closeM();openPlay()}}else openCafe()})},reduced?100:900);return true}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function storySheet(){let h='<h2>📜 داستان تا اینجا</h2><div class="story">';const ln=a=>a.map(([w,t])=>'<p>'+P[w][0]+' '+(P[w][1]?'<b>'+P[w][1]+':</b> ':'')+t+'</p>').join('');h+=ln(INTRO);for(let i=0;i<S.task;i++){if(i%4===0)h+='<h3>فصل '+fa(i/4+1)+': '+CH[i/4]+'</h3>';h+=ln(T[i][3])}modal(h+'</div><div class="actbar"><button class="btn primary" data-close>بستن</button></div>')}
+function openPlay(){show('play');layout();lastAct=Date.now()}
+function openSetup(){show('setup');paint($('#scA'));const ns=S.n>0||S.tut>0;$('#startBtn').textContent=ns?'ادامه‌ی بازی':'شروع';$('#resetBtn').style.display=ns?'':'none';
+ $('#prog').innerHTML=ns?'<div class="row"><span>🔨 بازسازی</span><b>'+fa(S.task)+' از '+fa(T.length)+'</b></div><div class="row"><span>✅ سفارش‌ها</span><b>'+fa(S.n)+'</b></div><div class="row"><span>🪙 سکه</span><b>'+fa(S.coins)+'</b></div>':'<p style="margin:0;font-size:15px">نیلوفر به بندر مروارید برگشته تا چایخانه‌ی خاله مهری را زنده کند. ولی هر کس در این بندر رازی دارد…</p><p style="margin:8px 0 0;font-size:14.5px;color:var(--gold);font-weight:700">بدون انرژی · بدون انتظار · بدون زمان</p>'}
+
+$('#scA').innerHTML=SCENE;$('#scB').innerHTML=SCENE.replace(/id="(\w+)"/g,'id="$1B"').replace(/#(sk|nt|gw|win|pot|tab)\b/g,'#$1B');
+$('#startBtn').onclick=()=>{openPlay();if(!S.talk){S.talk=1;save();talk(INTRO)}};
+$('#resetBtn').onclick=()=>sheet({title:'همه‌چیز از اول شروع شود؟',text:'سکه‌ها، بازسازی‌ها و داستان پاک می‌شود.',buttons:[{label:'بله، از اول',cls:'bad',fn:()=>{restart();S.talk=1;talk(INTRO)}},{label:'نه، برگرد',cls:'ghost'}]});
+$('#helpBtn').onclick=help;$('#menuBtn').onclick=menu;$('#colBtn').onclick=colSheet;$('#cafeBtn').onclick=()=>openCafe();$('#cBack').onclick=openPlay;$('#storyBtn').onclick=storySheet;
+addEventListener('resize',layout);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+load();openSetup();
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#install').hidden=false;
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
